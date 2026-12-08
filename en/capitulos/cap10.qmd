@@ -14,59 +14,258 @@ lang: en-GB
 
 ## Introduction {#sec-10-intro-en .unnumbered}
 
-The previous chapter showed how collective knowledge emerges from the combination of human contributions. This chapter deals with a next step: systems that use **Artificial Intelligence** (AI) to automate part of that collective work, whether by suggesting what might interest someone based on the behaviour of others, or by directly supporting a group's communication, coordination and cooperation.
+A group's knowledge can be more than the sum of what each member knows (@sec-09-collective-knowledge-en). And what happens when it is a software system that learns from what many people do? There are two answers to explore: a system can recommend to each person what may interest them, and **Artificial Intelligence** (AI) can support a group's communication, coordination and cooperation. There are tasks where it helps a great deal, and there are decisions that remain with people.
 
 ## Recommendation Systems {#sec-10-recommendation-en}
 
-A **Recommendation System** is an information filter that, from large volumes of data, presents the items likely to interest a specific user, whether products, films, music or content [@MottaEtAl2011]. The underlying principle is simple: "what is relevant to me may also be relevant to someone with similar interests". Practically everyone has already used one of these systems without paying attention to it, from `Amazon`'s product suggestions to `Spotify`'s "Discover Weekly" lists or `Netflix`'s show recommendations.
+A **Recommendation System** is an information filter that presents the items likely to interest a person: products, films, music, articles or even other people, such as whoever, in a company, has the skill needed for a problem. The principle is simple: "what is relevant to me may also be relevant to someone with similar interests" [@MottaEtAl2011].
 
-### Recommendation Methods {#sec-10-recommendation-methods-en}
+It is a collaborative system: the rating each person gives serves those who come later, without knowing them. The collaboration is asynchronous and the benefit is not felt at the moment of contributing. The products suggested by `Amazon`, `Spotify`'s "Discover Weekly" or the shows proposed by `Netflix` are everyday examples.
 
-There are three main families of methods for generating recommendations (@fig-10-methods-en) [@MottaEtAl2011]:
+### Three ways of choosing {#sec-10-recommendation-methods-en}
 
-![Three methods for generating recommendations, from the simplest to implement to the one that best exploits collective behaviour.](../assets/images/cap10/metodos-recomendacao.png){#fig-10-methods-en}
+Ana is looking for a film for Saturday night. The system can choose what to suggest to her by three methods (@fig-10-methods-en) [@MottaEtAl2011]:
 
-- **Direct information retrieval**: the system returns items that literally match the user's search criteria. It is the simplest method, but the quality of the recommendation depends entirely on the search performed.
-- **Collaborative filtering**: predicts a user's interest in an item from the correlation between their ratings and those of other users with similar tastes. This is the method that makes a Recommendation System truly **collaborative**: each individual rating's contribution improves the recommendation for the whole community, even though this collaboration is asynchronous and the benefits are not perceived at the moment of the contribution.
-- **Content-based filtering**: predicts a user's interest from the characteristics of the content itself, comparing them with the preference profile already shown by that user, independently of other people's behaviour.
+- **Direct retrieval**: Ana searches for "science fiction films" and receives the films that match the search. Lists such as "most watched" also belong here. It is the simplest method to program, since it consists of database queries, but it requires Ana to know what she is looking for and the films to be well classified.
+- **Collaborative filtering**: the system looks for people who rated films as Ana did and suggests what they liked. It needs the ratings of many other people.
+- **Content-based filtering**: the system compares the characteristics of the films with what Ana has already liked. It needs a good description of each film.
 
-Collaborative filtering is effective, but has a high computational cost and suffers from the **cold start** problem: a new item, with no ratings yet, cannot be recommended by this method, however good it may be. Content-based filtering solves this specific problem, but depends on a rich, structured description of the content to work well. For this reason, most current recommendation systems combine several methods, including these two.
+![Three methods for choosing what to recommend, applied to the same request.](../assets/images/cap10/metodos-recomendacao.png){#fig-10-methods-en fig-pos="H"}
+
+Direct retrieval merely returns what was asked for; the two kinds of filtering try to predict interest. It is in collaborative filtering that other people's contribution weighs the most.
+
+### Collaborative filtering {#sec-10-collaborative-filtering-en}
+
+**Collaborative filtering** predicts a person's interest in an item from the similarities between their ratings and those of other people. The assumption is that those who have rated many things in a similar way will, at least for some time, go on rating in a similar way. Each new rating helps to improve the recommendations for the whole community. The method has three steps:
+
+1. measure who resembles whom;
+2. choose the most similar ones, the "neighbours";
+3. predict the opinion on what the person has not yet seen.
+
+@tbl-10-ratings-en shows an example: Ana has seen three films and the question is which of the other two to recommend to her.
+
+| | *Dune* | *Shrek* | *Parasite* | *Interstellar* | *Amélie* | Same as Ana |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Ana** | liked | liked | disliked | ? | ? | |
+| **Bruno** | liked | liked | disliked | liked | disliked | 3 of 3 |
+| **Carla** | liked | disliked | disliked | liked | disliked | 2 of 3 |
+| **Duarte** | disliked | disliked | liked | disliked | liked | 0 of 3 |
+| **Eva** | disliked | liked | liked | disliked | liked | 1 of 3 |
+
+: Ratings given by five people. Ana has not yet seen *Interstellar* or *Amélie*. {#tbl-10-ratings-en tbl-colwidths="[13,14,14,14,16,14,15]"}
+
+1. **Who is similar?** Over the three films Ana has seen, count in how many the opinion matches hers. Disliking the same film also counts as a matching opinion.
+2. **The neighbours.** Bruno (3 of 3) and Carla (2 of 3) are the people most similar to Ana.
+3. **The prediction.** Both liked *Interstellar*: recommend it. Neither liked *Amélie*, even though Duarte and Eva did.
+
+Counting matches is a simplification: systems compute a correlation between ratings, for instance Pearson's coefficient [@MottaEtAl2011].
+
+### Where collaborative filtering fails {#sec-10-weaknesses-en}
+
+The method has three weaknesses [@MottaEtAl2011]:
+
+- **Cold start**: a film that has just been released has no ratings yet and is not recommended, however good it may be. The same happens with someone who has just arrived and has not rated anything.
+- **Few ratings**: with few people and few ratings, there are hardly any films in common to compare, and the results are poor.
+- **Computational cost**: comparing everyone with everyone is heavy. The table of similarities has to be computed and stored so that the system can answer quickly.
+
+The method was designed for large, active groups that rate of their own accord.
+
+### Content-based filtering {#sec-10-content-filtering-en}
+
+**Content-based filtering** compares the characteristics of each item with the person's profile, without looking at other people. In the example, each film is described only by its genre (@tbl-10-genres-en); in reality there are many other characteristics, such as direction, cast or theme.
+
+| Film | Genre | Ana |
+|:---|:---|:---|
+| *Dune* | science fiction | liked |
+| *Shrek* | animation | liked |
+| *Parasite* | thriller | disliked |
+| *Interstellar* | science fiction | not yet seen |
+| *Amélie* | romance | not yet seen |
+
+: Description of the films and Ana's opinion. {#tbl-10-genres-en}
+
+1. **Describe the films**: each one is given its genre.
+2. **Build the profile**: Ana likes science fiction and animation, and does not like thrillers.
+3. **Predict**: *Interstellar* fits the profile and is recommended. About *Amélie*, a romance, the profile says nothing.
+
+The two methods reached *Interstellar* by different routes. Content-based filtering recommends new or little-known items as soon as they are described, serves people with unusual tastes and can explain its suggestion ("because you liked *Dune*"). On the other hand, it needs well-described items and ignores other people's opinions. The two methods can be combined, so that one makes up for the failings of the other.
+
+### "Also bought": association rules {#sec-10-association-en}
+
+There is another way of choosing, which uses neither ratings nor profiles: only what tends to appear together. An **association rule** states that, if someone buys X, they can be expected to buy Y as well. @tbl-10-purchases-en shows five purchases in a supermarket [@GarciaEtAl2011].
+
+| Purchase | Items |
+|:---:|:---|
+| 1 | bread, milk |
+| 2 | bread, nappies, beer |
+| 3 | bread, nappies, beer, coffee |
+| 4 | bread, milk, nappies, beer |
+| 5 | bread, milk, nappies, coffee |
+
+: Five purchases in a supermarket, after @GarciaEtAl2011. {#tbl-10-purchases-en tbl-colwidths="[20,80]"}
+
+Two measures assess a rule:
+
+- **support** answers the question "do they appear together?": beer and nappies are in 3 of the 5 purchases, that is, 60%;
+- **confidence** answers the question "given X, does Y appear?": those who took beer took nappies in 3 of 3 purchases (100%), but those who took nappies took beer in 3 of 4 (75%).
+
+Order matters. And a frequent rule is not always interesting: bread is in every purchase, so it appears alongside everything.
+
+### How the recommendation reaches the person {#sec-10-delivery-en}
+
+Once the film has been chosen, it has to reach Ana, in one of three ways [@MottaEtAl2011]:
+
+- **Passive**: the suggestions are already on the page, according to what is being viewed. It is the most common form: Ana opens the application and *Interstellar* is already on the home page.
+- **On request**: the suggestions are computed but only appear if the person asks for them: Ana taps "See recommendations for me".
+- **Proactive**: the system sends suggestions on its own initiative, which requires the person's prior consent: Ana receives a message about *Interstellar* because she agreed to receive them. Without consent, it is unsolicited mail.
+
+Personalisation also varies, from the best-seller list, the same for everyone, to suggestions built from each person's behaviour.
 
 ## Artificial Intelligence for Collaborative Systems {#sec-10-ai-collaborative-en}
 
-Besides recommending, AI techniques can directly support the three dimensions of the 3C Model (@sec-04-3c-en): communication, coordination and cooperation [@GarciaEtAl2011] (@fig-10-mapping-en).
+AI is not only useful for choosing what to suggest to each person: it can also help a group to work. Ana, Bruno and Carla are doing a group assignment, and each of the situations in @tbl-10-group-en calls for a different technique.
 
-![Mapping of Artificial Intelligence techniques to each dimension of the 3C Collaboration Model.](../assets/images/cap10/mapeamento-ia-3c.png){#fig-10-mapping-en}
+| What happens | What the system does | Technique |
+|:---|:---|:---|
+| Ana saves a file called "budget". Bruno searches for "costs" and does not find it. | It knows that both words refer to the same thing and shows him the file. | Ontologies |
+| Carla needs help with `Excel` and does not know whom to ask. | It looks at the files each one has already produced and points to Bruno. | Data mining |
+| Ana and Bruno are changing the same file at the same time. | It follows a rule: "if this happens, warn both". | Expert systems |
+| The three exchange ten messages and cannot settle on a meeting time. | An assistant for each compares their calendars and proposes Thursday. | Agents |
+| On the eve of the deadline, the server holding the work breaks down. | It detects the failure and switches to a copy on its own. | Autonomic systems |
 
-Some fundamental techniques, already mature before the generative AI discussed next, include:
+: Five problems of a group and the AI technique that helps with each. {#tbl-10-group-en tbl-colwidths="[42,36,22]"}
 
-- **Ontologies**: already discussed in Chapter 4 (@sec-04-ontology-en), help ensure that sender and receiver share the same language structures, supporting communication.
-- **Data mining**: extracts patterns from large volumes of interactions that would be impossible to analyse manually, for example, to recommend skills or identify recurring behaviours in a group.
-- **Expert and multi-agent systems**: support coordination, detecting conflicts between concurrent tasks, suggesting resource allocation or managing the reputation of a group's participants.
-- **Autonomic systems**: monitor and protect the shared workspace, supporting cooperation in a robust and secure way.
+### Ontologies {#sec-10-ontologies-en}
 
-## The Update: Generative AI and Collaborative *Copilots* {#sec-10-update-en}
+An ontology is the formal description of a domain, negotiated by a community for a given purpose: it brings together concepts and the relations between them (@sec-04-ontology-en). It allows those who communicate to share the same language and the software to interpret what is said. In the example, Bruno only finds the "budget" file when searching for "costs" because someone described the relation between the two concepts. An ontology cannot be imposed by a few: the concepts have to be discussed and negotiated [@GarciaEtAl2011].
 
-The field of AI applied to collaboration transformed profoundly in the decade following the publication of these techniques, with the arrival of large language models (LLMs) and **generative AI**: systems such as `ChatGPT`, `Gemini` or `Claude`, capable of generating text, code and images from a natural-language request.
+### Data mining {#sec-10-data-mining-en}
 
-The most direct impact on collaboration is the emergence of ***copilots***, AI assistants integrated directly into the collaborative tools already discussed in this book. In software development (@sec-08-version-control-en), `GitHub Copilot` suggests code directly in the editor, becoming a silent third participant alongside pair programming. In collaborative writing tools, such as `Google Docs` or `Notion`, AI assistants suggest, summarise and rewrite jointly produced content. And in communication systems (@sec-05-cmc-en), meeting assistants automatically transcribe, summarise and distribute minutes among participants, an automated form of **memory**, the same aspect already discussed regarding Electronic Democracy (@sec-07-aspects-en).
+**Data mining** discovers patterns in volumes of data that no one could analyse by hand. Querying answers a question already asked; mining looks for patterns that were not known. It is one stage of Knowledge Discovery in Databases (KDD), which consists of:
 
-These *copilots* do not replace the older AI techniques discussed in this chapter, but rather complement them: a collaborative writing assistant still benefits from a well-defined domain ontology, and a recommendation system still depends on collaborative filtering to know what to suggest. The difference lies in the naturalness of the interaction, now possible through natural language instead of structured commands or forms.
+1. collecting and cleaning the data;
+2. selecting the data of interest;
+3. looking for patterns: rules, associations, groups;
+4. interpreting what was found.
+
+In a group of three, it is plain to see that Bruno is the one who uses `Excel` the most; in an organisation with hundreds of people, the data have to be mined. Patterns are clues: they only become knowledge once interpreted by people.
+
+### Expert systems {#sec-10-expert-systems-en}
+
+An **expert system** stores the experience of experts as "If… then…" rules [@GarciaEtAl2011]. It has two parts:
+
+- the **knowledge base**, with the rules, which can be changed without reprogramming the system;
+- the **inference engine**, which selects the rules that apply to the situation and draws conclusions.
+
+In a group assignment, two possible rules are "if two people are changing the same file, then warn both" and "if a task depends on another that is late, then warn the coordinator". The value of the system lies in the quality of the rules, and that is what is costly to build.
+
+### Agents and multi-agent systems {#sec-10-agents-en}
+
+An expert system decides and advises. An **agent** goes further: it observes what is happening, decides and acts on its own to achieve a goal, and may use rules to decide. MYCIN, a medical expert system, advised on antibiotics based on the answers it was given, but it did not monitor the patient.
+
+In a **multi-agent system**, several agents interact to reach a common goal [@GarciaEtAl2011]. To arrange a meeting, for example, each agent represents one person and only knows that person's calendar; together, they compare calendars and make a proposal, which the people confirm (@fig-10-agents-en). The main challenge is coordinating the agents themselves.
+
+![Three agents, one per person, compare calendars and propose a date; confirmation remains with the people.](../assets/images/cap10/agentes-reuniao.png){#fig-10-agents-en fig-pos="H"}
+
+### Autonomic systems {#sec-10-autonomic-en}
+
+**Autonomic systems** manage themselves: they observe their own state and the environment and act without constant human intervention. They have four capabilities [@GarciaEtAl2011]:
+
+- **self-configuration**: they adjust their components, which allows quick recovery from local damage;
+- **self-healing**: they discover and correct faults;
+- **self-optimisation**: they control resources so as to work as well as possible;
+- **self-protection**: they identify and stop attacks.
+
+Autonomic is not the same as autonomous: an autonomous agent acts on its own; an autonomic system, in addition, looks after itself. The expression *autonomic computing*, associated with IBM, comes from the comparison with the autonomic nervous system, which regulates the body without any thought being given to it.
+
+### Where AI fits into the 3C Model {#sec-10-3c-en}
+
+The 3C Model (@sec-04-3c-en) shows where each technique helps (@fig-10-mapping-en) [@GarciaEtAl2011]:
+
+- **Communication**: autonomic systems manage the network, protecting it from information loss and attacks.
+- **Coordination**: multi-agent systems detect conflicts, expert systems support their resolution and the distribution of tasks, and data mining recommends skills.
+- **Cooperation**: autonomic systems keep the shared space secure, and agents work with people, as programs (*bots*) or as physical robots, for instance carrying meals in a hospital.
+
+**Awareness** runs across all three dimensions: ontologies help everyone to speak the same language and understand the same thing.
+
+![Artificial Intelligence techniques in the 3C Collaboration Model.](../assets/images/cap10/mapeamento-ia-3c.png){#fig-10-mapping-en fig-pos="H"}
+
+A *bot*, short for *robot*, is a program that carries out repetitive tasks on its own, such as the *crawlers* that browse the Web, which the `robots.txt` file tells what not to visit. A physical robot acts on the world; a bot acts on information. In conflict management, AI should assist rather than automate [@GarciaEtAl2011, p. 257].
+
+## Generative AI and Collaborative *Copilots* {#sec-10-update-en}
+
+### From classical AI to generative AI {#sec-10-classical-generative-en}
+
+Classical AI here means any AI that does not generate content, whether based on rules written by people or on patterns learned from data: generative AI is not the only kind that learns. @tbl-10-classical-generative-en compares the two.
+
+| | Classical AI | Generative AI |
+|:---|:---|:---|
+| **What it does** | computes, chooses or warns, from data and rules | creates new content: text, code, images |
+| **In the group** | cross-checks deadlines, timetables and interdependent tasks, and works out who does what and when | writes the text that explains that plan to Ana, Bruno and Carla |
+| **How it is used** | each system does the task it was prepared for | requests are made in words, and the same assistant does many tasks |
+| **How it fails** | makes a poor choice | makes things up, sounding certain |
+
+: Classical AI and generative AI. {#tbl-10-classical-generative-en tbl-colwidths="[20,40,40]"}
+
+Planning a piece of work shows the size of the problem: with 20 tasks and three people there are 3^20^ = 3,486,784,401 possible distributions, about 3.5 billion, counting only who does each task, without order or dates. A planning program does not try them all: it discards at once those that will not do. A generative assistant also proposes plans, but does not guarantee that they respect every condition.
+
+### Large language models {#sec-10-llm-en}
+
+**Generative AI** produces new content from a request in everyday language. For text and code, it rests on large language models (LLMs), trained on enormous quantities of text and used through assistants such as `ChatGPT`, `Gemini` or `Claude`. In collaboration, they are useful for drafting, summarising, translating and rewriting, for suggesting, completing and explaining code, and for answering questions about documents and conversations.
+
+### *Copilots*: assistants inside the tools {#sec-10-copilots-en}
+
+A ***copilot*** is an AI assistant built into the work tool itself: the code editor, the document, the meeting. There is no need to switch applications and explain the context again, because it is where the work happens. It can be seen as one more participant in the group: the assistant proposes, the people decide.
+
+**In code.** In pair programming (@sec-08-pair-programming-en), one person writes the code and the other reviews it at the same time. `GitHub Copilot` suggests, in the editor itself, lines and functions based on the code and comments already written, and the programmer accepts, changes or rejects each suggestion. There is a difference: in a pair there is conversation and both people answer for the code, whereas the assistant does not answer for it. Responsibility remains with the team, because a good-looking suggestion may be wrong.
+
+**In writing.** In a document written by a group, an assistant can produce a first draft, rewrite, shorten or change the tone, and summarise the document or part of it, as `Gemini` does in `Google Docs`, in the plans that include it [@GoogleGeminiDocs2026]. It helps to bring together the style of a text written by several people, but making the style uniform is not checking the content: confirming the facts is still the group's job.
+
+**In meetings.** Meeting assistants transcribe, summarise and suggest tasks, like `Copilot` in `Microsoft Teams` [@TeamsCopilot2026] and `Notion`'s meeting notes [@NotionNotas2026]. They are an automated form of **memory**, one of the aspects of Electronic Democracy (@sec-07-memory-en). They call for two precautions: warning participants and obtaining their agreement before recording or transcribing, since personal data are being processed, and reviewing the minutes, since the summary may be wrong or leave out what mattered.
+
+### From assistant to agent {#sec-10-assistant-agent-en}
+
+An assistant suggests while the work is being done. An agent receives a goal and carries out several steps on its own (@fig-10-assistant-agent-en). On `GitHub`, for example, an *issue* can be assigned to `Copilot`, which works on it, opens a *pull request*, that is, a proposal to merge changes into the project, and asks for a review at the end [@GitHubCopilotAgente2026]. The more the agent does on its own, the more human review matters.
+
+![With an assistant, the person decides at each suggestion; with an agent, they review the result of several steps.](../assets/images/cap10/assistente-agente.png){#fig-10-assistant-agent-en fig-pos="H"}
+
+### The new adds to the classical {#sec-10-new-classical-en}
+
+Generative AI does not make the earlier techniques useless:
+
+- a writing assistant uses the terms of a field better if it has an ontology of that domain as a reference;
+- a conversational shopping assistant still needs a recommendation system to know what to propose;
+- an agent that writes code still needs rules about what it may and may not do.
+
+What changes above all is the way of interacting.
+
+## Limits and Risks {#sec-10-risks-en}
+
+| Risk | What it is | Precaution |
+|:---|:---|:---|
+| **False answers given with confidence** | a language model may make up facts, quotations or references [@JiEtAl2023] | check at the source |
+| **Privacy** | conversations, recordings and documents contain personal data: the General Data Protection Regulation (GDPR) applies | know where the data go before handing them over |
+| **Filter bubble** | always recommending what is similar may hide what is different [@Pariser2011] | also look beyond the suggestions |
+| **Deciding instead of supporting** | used without judgement, AI hinders collaboration instead of supporting it [@GarciaEtAl2011] | decision and responsibility stay with people |
+
+: Four risks of AI in collaboration. {#tbl-10-risks-en tbl-colwidths="[24,48,28]"}
 
 ## Summary {#sec-10-summary-en}
 
 This chapter dealt with the application of Artificial Intelligence to collaborative systems:
 
-1. A **Recommendation System** filters large volumes of information to suggest what is likely to interest a user, through direct retrieval, collaborative filtering or content-based filtering [@MottaEtAl2011]
-2. **Collaborative filtering** is the most directly collaborative method, but suffers from the cold-start problem for new items
-3. AI techniques such as **ontologies**, **data mining**, **expert and multi-agent systems** and **autonomic systems** each support one or more dimensions of the 3C Model [@GarciaEtAl2011]
-4. **Generative AI** gave rise to collaborative ***copilots***, assistants integrated directly into the development, writing and communication tools already discussed in this book
+1. A **Recommendation System** filters information through direct retrieval, collaborative filtering or content-based filtering, and the suggestion arrives passively, on request or proactively [@MottaEtAl2011]
+2. **Collaborative filtering** draws on the ratings of similar people; it fails at cold start and when ratings are scarce
+3. **Ontologies**, **data mining**, **expert**, **multi-agent** and **autonomic systems** support communication, coordination and cooperation [@GarciaEtAl2011]
+4. **Generative AI** has brought assistants and agents to code, writing and meetings; checking and deciding remain with people
 
 ## Food for Thought {#sec-10-reflection-en}
 
-Think of a recent recommendation you received, of a film, product or piece of music, that pleasantly surprised you: can you tell whether it resulted from collaborative filtering (based on people similar to you) or content-based filtering (based on what you have already consumed)?
+Think of a recent recommendation that pleasantly surprised you: did it come from people similar to you or from the characteristics of what you had already seen?
 
-And what about *copilots*: have you used an AI assistant integrated into a collaborative tool? What task did it save you, and which decisions did you still keep for yourself and your colleagues?
+Have you used an AI assistant in a collaborative tool? What did it save you, and which decisions remained yours?
+
+In a group in conflict, what help would you accept from an AI system, and which decision would you never hand over to it?
 
 ## References {#sec-10-references-en .unnumbered}
 

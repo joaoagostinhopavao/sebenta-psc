@@ -14,141 +14,421 @@ lang: pt-PT
 
 ## Introdução {#sec-10-intro .unnumbered}
 
-O capítulo anterior mostrou como o conhecimento coletivo emerge da
-combinação de contribuições humanas. Este capítulo trata de um passo
-seguinte: sistemas que usam **Inteligência Artificial** (IA) para
-automatizar parte desse trabalho coletivo, seja sugerindo o que pode
-interessar a alguém a partir do comportamento de outros, seja apoiando
-diretamente a comunicação, a coordenação e a cooperação de um grupo.
+O conhecimento de um grupo pode ser mais do que a soma do que cada um sabe
+(@sec-09-conhecimento-coletivo). E quando é um sistema de *software* que
+aprende com o que muitas pessoas fazem? Há duas respostas a explorar: um
+sistema pode recomendar a cada pessoa o que lhe pode interessar, e a
+**Inteligência Artificial** (IA) pode apoiar a comunicação, a coordenação e a
+cooperação de um grupo. Há tarefas em que ajuda muito, e há decisões que
+continuam a ser das pessoas.
 
 ## Sistemas de Recomendação {#sec-10-recomendacao}
 
-Um **Sistema de Recomendação** é um filtro de informação que apresenta,
-a partir de grandes volumes de dados, os itens que provavelmente
-interessam a um utilizador específico, sejam produtos, filmes, música
-ou conteúdo [@MottaEtAl2011]. O princípio subjacente é simples: "o que é
-relevante para mim também pode ser relevante para alguém com interesses
-semelhantes". Praticamente toda a gente já usou um destes sistemas sem
-lhe prestar atenção, das sugestões de produtos da `Amazon` às listas
-"Descobertas da Semana" do `Spotify` ou às recomendações de séries do
-`Netflix`.
+Um **Sistema de Recomendação** é um filtro de informação que apresenta os
+itens que provavelmente interessam a uma pessoa: produtos, filmes, músicas,
+artigos ou até outras pessoas, como quem, numa empresa, tem a competência
+necessária para um problema. O princípio é simples: "o que é relevante para
+mim também pode ser relevante para alguém com interesses semelhantes"
+[@MottaEtAl2011].
 
-### Métodos de Recomendação {#sec-10-metodos-recomendacao}
+É um sistema colaborativo: a avaliação que cada um dá serve quem vem depois,
+sem o conhecer. A colaboração é assíncrona e o benefício não se sente no
+momento em que se contribui. Os produtos sugeridos pela `Amazon`, as
+"Descobertas da Semana" do `Spotify` ou as séries propostas pela `Netflix` são
+exemplos do dia a dia.
 
-Existem três grandes famílias de métodos para gerar recomendações
-(@fig-10-metodos) [@MottaEtAl2011]:
+### Três métodos de escolha {#sec-10-metodos-recomendacao}
 
-![Três métodos para gerar recomendações, do mais simples de implementar ao que melhor tira partido do comportamento coletivo.](../assets/images/cap10/metodos-recomendacao.png){#fig-10-metodos}
+A Ana procura um filme para sábado à noite. O sistema pode escolher o que lhe
+sugerir por três métodos (@fig-10-metodos) [@MottaEtAl2011]:
 
-- **Recuperação direta da informação**: o sistema devolve itens que
-  correspondem literalmente aos critérios de pesquisa do utilizador. É
-  o método mais simples, mas a qualidade da recomendação depende
-  inteiramente da pesquisa feita.
-- **Filtragem colaborativa**: prevê o interesse de um utilizador num
-  item a partir da correlação entre as suas avaliações e as de outros
-  utilizadores com gostos semelhantes. É este o método que torna um
-  Sistema de Recomendação verdadeiramente **colaborativo**: a
-  contribuição de cada avaliação individual melhora a recomendação
-  para toda a comunidade, ainda que essa colaboração seja assíncrona e
-  os benefícios não sejam percebidos no momento da contribuição.
-- **Filtragem por conteúdo**: prevê o interesse de um utilizador a
-  partir das características do próprio conteúdo, comparando-as com o
-  perfil de preferências já demonstrado por esse utilizador,
-  independentemente do comportamento de outros.
+- **Recuperação direta**: a Ana pesquisa "filmes de ficção científica" e
+  recebe os filmes que correspondem à pesquisa. Listas como "os mais vistos"
+  também entram aqui. É o método mais simples de programar, porque são
+  consultas à base de dados, mas exige que a Ana saiba o que procura e que os
+  filmes estejam bem classificados.
+- **Filtragem colaborativa**: o sistema procura pessoas que avaliaram filmes
+  como a Ana e sugere-lhe aquilo de que elas gostaram. Precisa das avaliações
+  de muitas outras pessoas.
+- **Filtragem por conteúdo**: o sistema compara as características dos filmes
+  com aquilo de que a Ana já gostou. Precisa de uma boa descrição de cada
+  filme.
 
-A filtragem colaborativa é eficaz, mas tem um custo computacional
-elevado e sofre do problema da **partida a frio**: um item novo, ainda
-sem avaliações, não pode ser recomendado por este método, por melhor
-que seja. A filtragem por conteúdo resolve esse problema específico, mas
-depende de uma descrição rica e estruturada do conteúdo para funcionar
-bem. Por isso, a maioria dos sistemas de recomendação atuais combina
-vários métodos, entre os quais estes dois.
+![Três métodos para escolher o que recomendar, aplicados ao mesmo pedido.](../assets/images/cap10/metodos-recomendacao.png){#fig-10-metodos fig-pos="H"}
+
+A recuperação direta limita-se a devolver o que foi pedido; as duas filtragens
+procuram prever o interesse. É na filtragem colaborativa que a contribuição das
+outras pessoas mais pesa.
+
+### Filtragem colaborativa {#sec-10-colaborativa}
+
+A **filtragem colaborativa** prevê o interesse de uma pessoa num item a partir
+das semelhanças entre as suas avaliações e as de outras pessoas. A hipótese é
+a de que quem avaliou muitas coisas de forma parecida continuará, pelo menos
+durante algum tempo, a avaliar de forma parecida. Cada nova avaliação ajuda a
+melhorar as recomendações para toda a comunidade. O método tem três passos:
+
+1. medir quem se parece com quem;
+2. escolher os mais parecidos, os "vizinhos";
+3. prever a opinião sobre o que a pessoa ainda não viu.
+
+A @tbl-10-avaliacoes apresenta um exemplo: a Ana já viu três filmes e falta
+saber qual dos outros dois lhe recomendar.
+
+| | *Duna* | *Shrek* | *Parasitas* | *Interstellar* | *Amélie* | Igual à Ana |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Ana** | gostou | gostou | não gostou | ? | ? | |
+| **Bruno** | gostou | gostou | não gostou | gostou | não gostou | 3 em 3 |
+| **Carla** | gostou | não gostou | não gostou | gostou | não gostou | 2 em 3 |
+| **Duarte** | não gostou | não gostou | gostou | não gostou | gostou | 0 em 3 |
+| **Eva** | não gostou | gostou | gostou | não gostou | gostou | 1 em 3 |
+
+: Avaliações de cinco pessoas. A Ana ainda não viu *Interstellar* nem *Amélie*. {#tbl-10-avaliacoes tbl-colwidths="[13,14,14,14,16,14,15]"}
+
+1. **Quem se parece?** Nos três filmes que a Ana viu, conta-se em quantos a
+   opinião é igual à dela. Não gostar do mesmo também conta como opinião igual.
+2. **Os vizinhos.** O Bruno (3 em 3) e a Carla (2 em 3) são as pessoas mais
+   parecidas com a Ana.
+3. **A previsão.** Ambos gostaram de *Interstellar*: recomenda-se. Nenhum
+   gostou de *Amélie*, mesmo que o Duarte e a Eva tenham gostado.
+
+Contar concordâncias é uma simplificação: os sistemas calculam uma correlação
+entre as avaliações, por exemplo o coeficiente de Pearson [@MottaEtAl2011].
+
+### Onde a filtragem colaborativa falha {#sec-10-falhas}
+
+O método tem três fragilidades [@MottaEtAl2011]:
+
+- **Partida a frio** (*cold start*): um filme acabado de estrear ainda não tem
+  avaliações e não é recomendado, por melhor que seja. O mesmo se passa com
+  quem acaba de chegar e ainda não avaliou nada.
+- **Poucas avaliações**: com poucas pessoas e poucas avaliações, quase não há
+  filmes em comum para comparar, e os resultados são fracos.
+- **Custo de cálculo**: comparar toda a gente com toda a gente é pesado. A
+  tabela de semelhanças tem de ser calculada e guardada para o sistema
+  responder depressa.
+
+O método foi pensado para grupos grandes e ativos, que avaliam por vontade
+própria.
+
+### Filtragem por conteúdo {#sec-10-conteudo}
+
+A **filtragem por conteúdo** compara as características de cada item com o
+perfil da pessoa, sem olhar para as outras. No exemplo, cada filme é descrito
+apenas pelo género (@tbl-10-generos); na realidade existem muitas outras
+características, como a realização, o elenco ou o tema.
+
+| Filme | Género | A Ana |
+|:---|:---|:---|
+| *Duna* | ficção científica | gostou |
+| *Shrek* | animação | gostou |
+| *Parasitas* | suspense | não gostou |
+| *Interstellar* | ficção científica | ainda não viu |
+| *Amélie* | romance | ainda não viu |
+
+: Descrição dos filmes e opinião da Ana. {#tbl-10-generos}
+
+1. **Descrever os filmes**: a cada um associa-se o seu género.
+2. **Construir o perfil**: a Ana gosta de ficção científica e de animação, e
+   não gosta de suspense.
+3. **Prever**: *Interstellar* encaixa no perfil e recomenda-se. Sobre
+   *Amélie*, um romance, o perfil nada diz.
+
+Os dois métodos chegaram a *Interstellar* por caminhos diferentes. A filtragem
+por conteúdo recomenda itens novos ou pouco conhecidos, logo que estejam
+descritos, serve quem tem gostos invulgares e consegue explicar a sugestão
+("porque gostou de *Duna*"). Em contrapartida, precisa de itens bem descritos e
+ignora a opinião das outras pessoas. Os dois métodos podem combinar-se, para um
+compensar as falhas do outro.
+
+### "Também comprou": regras de associação {#sec-10-associacao}
+
+Há outra forma de escolher, que não usa avaliações nem perfis: só o que costuma
+aparecer em conjunto. Uma **regra de associação** diz que, se alguém compra X,
+é de esperar que compre também Y. A @tbl-10-compras mostra cinco compras num
+supermercado [@GarciaEtAl2011].
+
+| Compra | Artigos |
+|:---:|:---|
+| 1 | pão, leite |
+| 2 | pão, fraldas, cerveja |
+| 3 | pão, fraldas, cerveja, café |
+| 4 | pão, leite, fraldas, cerveja |
+| 5 | pão, leite, fraldas, café |
+
+: Cinco compras num supermercado, segundo @GarciaEtAl2011. {#tbl-10-compras tbl-colwidths="[20,80]"}
+
+Duas medidas avaliam uma regra:
+
+- o **suporte** responde à pergunta "aparecem juntos?": cerveja e fraldas estão
+  em 3 das 5 compras, ou seja, 60%;
+- a **confiança** responde à pergunta "dado X, aparece Y?": quem levou cerveja
+  levou fraldas em 3 de 3 compras (100%), mas quem levou fraldas levou cerveja
+  em 3 de 4 (75%).
+
+A ordem importa. E uma regra frequente nem sempre é interessante: o pão está em
+todas as compras, por isso aparece junto de tudo.
+
+### Como a recomendação chega à pessoa {#sec-10-entrega}
+
+Escolhido o filme, falta fazê-lo chegar à Ana, de uma de três maneiras
+[@MottaEtAl2011]:
+
+- **Passiva**: as sugestões já estão na página, de acordo com o que se está a
+  ver. É a forma mais comum: a Ana abre a aplicação e *Interstellar* já está na
+  página inicial.
+- **A pedido**: as sugestões são calculadas, mas só aparecem se a pessoa as
+  pedir: a Ana carrega em "Ver recomendações para mim".
+- **Proativa**: o sistema envia sugestões por sua iniciativa, o que exige o
+  consentimento prévio da pessoa: a Ana recebe uma mensagem sobre
+  *Interstellar* porque aceitou recebê-las. Sem consentimento, é correio não
+  solicitado.
+
+Também a personalização varia, desde a lista dos mais vendidos, igual para toda
+a gente, até às sugestões construídas a partir do comportamento de cada pessoa.
 
 ## Inteligência Artificial para Sistemas Colaborativos {#sec-10-ia-colaborativa}
 
-Além de recomendar, técnicas de IA podem apoiar diretamente as três
-dimensões do Modelo 3C (@sec-04-3c): a comunicação, a coordenação e a
-cooperação [@GarciaEtAl2011] (@fig-10-mapeamento).
+A IA não serve apenas para escolher o que sugerir a cada pessoa: pode também
+ajudar um grupo a trabalhar. A Ana, o Bruno e a Carla estão a fazer um trabalho
+de grupo, e cada uma das situações da @tbl-10-grupo pede uma técnica diferente.
 
-![Mapeamento de técnicas de Inteligência Artificial para cada dimensão do Modelo 3C de Colaboração.](../assets/images/cap10/mapeamento-ia-3c.png){#fig-10-mapeamento}
+| O que acontece | O que o sistema faz | Técnica |
+|:---|:---|:---|
+| A Ana guarda um ficheiro chamado "orçamento". O Bruno procura "custos" e não o encontra. | Sabe que as duas palavras falam do mesmo e mostra-lhe o ficheiro. | Ontologias |
+| A Carla precisa de ajuda com o `Excel` e não sabe a quem pedir. | Vê os ficheiros que cada um já fez e indica o Bruno. | Mineração de dados |
+| A Ana e o Bruno alteram o mesmo ficheiro ao mesmo tempo. | Segue uma regra: "se isto acontecer, avisar os dois". | Sistemas especialistas |
+| Os três trocam dez mensagens e não acertam a hora da reunião. | Um assistente de cada um compara as agendas e propõe quinta-feira. | Agentes |
+| Na véspera da entrega, o servidor onde está o trabalho avaria. | Deteta a avaria e passa sozinho para uma cópia. | Sistemas autonómicos |
 
-Algumas técnicas fundamentais, já maduras antes da IA generativa que se
-segue, incluem:
+: Cinco problemas de um grupo e a técnica de IA que ajuda em cada um. {#tbl-10-grupo tbl-colwidths="[42,36,22]"}
 
-- **Ontologias**: já discutidas no Cap.4 (@sec-04-ontologia), ajudam a
-  garantir que emissor e recetor partilham as mesmas estruturas de
-  linguagem, apoiando a comunicação.
-- **Mineração de dados**: extrai padrões de grandes volumes de
-  interações que seriam impossíveis de analisar manualmente, por
-  exemplo, para recomendar competências ou identificar comportamentos
-  recorrentes num grupo.
-- **Sistemas especialistas e multiagentes**: apoiam a coordenação,
-  detetando conflitos entre tarefas concorrentes, sugerindo a alocação
-  de recursos ou gerindo a reputação dos participantes de um
-  grupo.
-- **Sistemas autonómicos**: monitorizam e protegem o espaço de trabalho
-  partilhado, apoiando a cooperação de forma robusta e segura.
+### Ontologias {#sec-10-ontologias}
 
-## A Atualização: IA Generativa e *Copilots* Colaborativos {#sec-10-atualizacao}
+Uma ontologia é a descrição formal de um domínio, negociada por uma comunidade
+para um determinado fim: reúne conceitos e as relações entre eles
+(@sec-04-ontologia). Serve para que quem comunica partilhe a mesma linguagem e
+para que o *software* possa interpretar o que é dito. No exemplo, o Bruno só
+encontra o ficheiro "orçamento" ao procurar "custos" porque alguém descreveu a
+relação entre os dois conceitos. Uma ontologia não pode ser imposta por alguns:
+os conceitos têm de ser discutidos e negociados [@GarciaEtAl2011].
 
-A área de IA aplicada à colaboração transformou-se profundamente na
-década seguinte à publicação destas técnicas, com a chegada dos grandes
-modelos de linguagem (*Large Language Models*, LLM) e da **IA
-generativa**: sistemas como o `ChatGPT`, o `Gemini` ou o `Claude`, capazes
-de gerar texto, código e imagens a partir de um pedido em linguagem
-natural.
+### Mineração de dados {#sec-10-mineracao}
 
-O impacto mais direto sobre a colaboração é o surgimento dos
-***copilots***, assistentes de IA integrados diretamente nas ferramentas
-colaborativas já discutidas neste livro. No desenvolvimento de software
-(@sec-08-versao), o `GitHub Copilot` sugere código diretamente no
-editor, tornando-se um terceiro participante silencioso ao lado da
-programação em pares. Em ferramentas de escrita colaborativa, como o
-`Google Docs` ou o `Notion`, assistentes de IA sugerem, resumem e
-reescrevem conteúdo produzido em conjunto. E em sistemas de
-comunicação (@sec-05-cmc), assistentes de reunião transcrevem, resumem
-e distribuem atas automaticamente entre os participantes, uma forma
-automatizada de **memória**, o mesmo aspeto já discutido a propósito da
-Democracia Eletrónica (@sec-07-aspetos).
+A **mineração de dados** (*data mining*) descobre padrões em volumes de dados
+que ninguém conseguiria analisar à mão. Consultar responde a uma pergunta já
+feita; minerar procura padrões que não se conheciam. É uma etapa da descoberta
+de conhecimento em bases de dados (*Knowledge Discovery in Databases*, KDD),
+que consiste em:
 
-Estes *copilots* não substituem as técnicas mais antigas de IA
-discutidas neste capítulo, antes as complementam: um assistente de
-escrita colaborativa ainda beneficia de uma ontologia de domínio bem
-definida, e um sistema de recomendação ainda depende de filtragem
-colaborativa para saber o que sugerir. A diferença está na naturalidade
-da interação, hoje possível através de linguagem natural em vez de
-comandos ou formulários estruturados.
+1. recolher e limpar os dados;
+2. escolher os que interessam;
+3. procurar padrões: regras, associações, grupos;
+4. interpretar o que se encontrou.
+
+Num grupo de três, vê-se a olho que o Bruno é quem mais usa o `Excel`; numa
+organização com centenas de pessoas, é preciso minerar os dados. Os padrões são
+pistas: só se tornam conhecimento depois de interpretados por pessoas.
+
+### Sistemas especialistas {#sec-10-especialistas}
+
+Um **sistema especialista** guarda a experiência de especialistas em regras
+"Se… então…" [@GarciaEtAl2011]. Tem duas partes:
+
+- a **base de conhecimento**, com as regras, que se podem alterar sem voltar a
+  programar o sistema;
+- o **motor de inferência**, que escolhe as regras aplicáveis à situação e tira
+  conclusões.
+
+Num trabalho de grupo, duas regras possíveis são "se duas pessoas estão a
+alterar o mesmo ficheiro, então avisar ambas" e "se uma tarefa depende de outra
+que está atrasada, então avisar quem coordena". O valor do sistema está na
+qualidade das regras, e é isso que custa construir.
+
+### Agentes e sistemas multiagentes {#sec-10-agentes}
+
+Um sistema especialista decide e aconselha. Um **agente** vai mais longe:
+observa o que se passa, decide e age sozinho para cumprir um objetivo, podendo
+usar regras para decidir. O MYCIN, um sistema especialista médico, aconselhava
+antibióticos a partir das respostas que lhe davam, mas não vigiava o doente.
+
+Num **sistema multiagente**, vários agentes interagem para atingir uma meta
+comum [@GarciaEtAl2011]. Para marcar uma reunião, por exemplo, cada agente
+representa uma pessoa e só conhece a agenda dela; juntos, cruzam as agendas e
+fazem uma proposta, que as pessoas confirmam (@fig-10-agentes). O principal
+desafio é coordenar os próprios agentes.
+
+![Três agentes, um por pessoa, cruzam as agendas e propõem uma data; a confirmação continua a ser das pessoas.](../assets/images/cap10/agentes-reuniao.png){#fig-10-agentes fig-pos="H"}
+
+### Sistemas autonómicos {#sec-10-autonomicos}
+
+Os **sistemas autonómicos** gerem-se a si próprios: observam o seu estado e o
+ambiente e atuam sem intervenção constante de pessoas. Têm quatro capacidades
+[@GarciaEtAl2011]:
+
+- **autoconfiguração**: ajustam os seus componentes, o que permite recuperar
+  depressa de danos locais;
+- **autocura**: descobrem e corrigem falhas;
+- **auto-otimização**: controlam os recursos para funcionar o melhor possível;
+- **autoproteção**: identificam e travam ataques.
+
+Autonómico não é o mesmo que autónomo: um agente autónomo age sozinho; um
+sistema autonómico, além disso, cuida de si próprio. A expressão
+*autonomic computing*, associada à IBM, vem da comparação com o sistema nervoso
+autónomo, que regula o corpo sem se pensar nele.
+
+### Onde a IA entra no Modelo 3C {#sec-10-3c}
+
+O Modelo 3C (@sec-04-3c) mostra onde cada técnica ajuda (@fig-10-mapeamento)
+[@GarciaEtAl2011]:
+
+- **Comunicação**: sistemas autonómicos gerem a rede, protegendo-a de perdas de
+  informação e de ataques.
+- **Coordenação**: sistemas multiagentes detetam conflitos, sistemas
+  especialistas apoiam a sua resolução e a distribuição de tarefas, e a
+  mineração de dados recomenda competências.
+- **Cooperação**: sistemas autonómicos mantêm o espaço partilhado seguro, e
+  agentes trabalham com pessoas, como programas (*bots*) ou como robôs físicos,
+  por exemplo a levar refeições num hospital.
+
+A **perceção** atravessa as três dimensões: as ontologias ajudam a que todos
+falem a mesma linguagem e entendam o mesmo.
+
+![Técnicas de Inteligência Artificial no Modelo 3C de Colaboração.](../assets/images/cap10/mapeamento-ia-3c.png){#fig-10-mapeamento fig-pos="H"}
+
+Um *bot*, abreviatura de *robot*, é um programa que faz sozinho tarefas
+repetitivas, como os *crawlers* que percorrem a Web, a quem o ficheiro
+`robots.txt` diz o que não devem visitar. O robô físico age sobre o mundo; o
+*bot* age sobre informação. Na gestão de conflitos, a IA deve auxiliar e não
+automatizar [@GarciaEtAl2011, p. 257].
+
+## IA Generativa e *Copilots* Colaborativos {#sec-10-atualizacao}
+
+### Da IA clássica à IA generativa {#sec-10-classica-generativa}
+
+Designa-se aqui por IA clássica toda a que não gera conteúdo, quer assente em
+regras escritas por pessoas, quer em padrões aprendidos de dados: não é só a IA
+generativa que aprende. A @tbl-10-classica-generativa compara as duas.
+
+| | IA clássica | IA generativa |
+|:---|:---|:---|
+| **O que faz** | calcula, escolhe ou avisa, a partir de dados e regras | cria conteúdo novo: texto, código, imagens |
+| **No grupo** | cruza prazos, horários e tarefas que dependem umas das outras, e calcula quem faz o quê e quando | escreve o texto que explica esse plano à Ana, ao Bruno e à Carla |
+| **Como se usa** | cada sistema faz a tarefa para que foi preparado | pede-se por palavras, e o mesmo assistente faz muitas tarefas |
+| **Como falha** | faz uma má escolha | inventa, com ar de certeza |
+
+: IA clássica e IA generativa. {#tbl-10-classica-generativa tbl-colwidths="[20,40,40]"}
+
+O planeamento de um trabalho mostra a dimensão do problema: com 20 tarefas e
+três pessoas, há 3^20^ = 3 486 784 401 distribuições possíveis, cerca de 3,5
+mil milhões, contando só quem faz cada tarefa, sem a ordem nem as datas. Um
+programa de planeamento não as testa todas: descarta logo as que não servem. Um
+assistente generativo também propõe planos, mas não garante que respeitem todas
+as condições.
+
+### Grandes modelos de linguagem {#sec-10-llm}
+
+A **IA generativa** produz conteúdo novo a partir de um pedido em linguagem
+corrente. Para texto e código, assenta nos grandes modelos de linguagem (*Large
+Language Models*, LLM), treinados com enormes quantidades de texto e usados
+através de assistentes como o `ChatGPT`, o `Gemini` ou o `Claude`. Na
+colaboração, são úteis para redigir, resumir, traduzir e reescrever, para
+sugerir, completar e explicar código e para responder a perguntas sobre
+documentos e conversas.
+
+### *Copilots*: assistentes nas ferramentas {#sec-10-copilots}
+
+Um ***copilot*** é um assistente de IA integrado na própria ferramenta de
+trabalho: no editor de código, no documento, na reunião. Não é preciso mudar de
+aplicação e voltar a explicar o contexto, porque está onde o trabalho acontece.
+Pode ser visto como mais um participante no grupo: o assistente propõe, as
+pessoas decidem.
+
+**No código.** Na programação em pares (@sec-08-pares), uma pessoa escreve o
+código e a outra revê-o ao mesmo tempo. O `GitHub Copilot` sugere, no próprio
+editor, linhas e funções a partir do código e dos comentários já escritos, e
+quem programa aceita, altera ou rejeita cada sugestão. Há uma diferença: no par
+há conversa e as duas pessoas respondem pelo código, ao passo que o assistente
+não responde por ele. A responsabilidade continua a ser da equipa, porque uma
+sugestão com bom aspeto pode estar errada.
+
+**Na escrita.** Num documento escrito em grupo, um assistente pode redigir um
+primeiro rascunho, reescrever, encurtar ou mudar o tom e resumir o documento ou
+uma parte, como faz o `Gemini` no `Google Docs`, nos planos que o incluem
+[@GoogleGeminiDocs2026]. Ajuda a aproximar o estilo de um texto escrito por
+várias pessoas, mas uniformizar o estilo não é verificar o conteúdo: confirmar
+os factos continua a ser trabalho do grupo.
+
+**Nas reuniões.** Os assistentes de reunião transcrevem, resumem e sugerem as
+tarefas a fazer, como o `Copilot` no `Microsoft Teams` [@TeamsCopilot2026] e as
+notas de reunião do `Notion` [@NotionNotas2026]. São uma forma automatizada de
+**memória**, um dos aspetos da Democracia Eletrónica (@sec-07-memoria). Exigem
+dois cuidados: avisar e obter o acordo de quem participa antes de gravar ou
+transcrever, porque se tratam dados pessoais, e rever a ata, porque o resumo
+pode errar ou omitir o que importava.
+
+### De assistente a agente {#sec-10-assistente-agente}
+
+Um assistente sugere enquanto se trabalha. Um agente recebe um objetivo e
+executa vários passos sozinho (@fig-10-assistente-agente). No `GitHub`, por
+exemplo, um pedido registado (*issue*) pode ser atribuído ao `Copilot`, que
+trabalha nele, abre um pedido de integração (*pull request*), isto é, uma
+proposta de juntar alterações ao projeto, e pede revisão no fim
+[@GitHubCopilotAgente2026]. Quanto mais o agente faz sozinho, mais importa a
+revisão humana.
+
+![Com um assistente, a pessoa decide a cada sugestão; com um agente, revê o resultado de vários passos.](../assets/images/cap10/assistente-agente.png){#fig-10-assistente-agente fig-pos="H"}
+
+### O novo soma-se ao clássico {#sec-10-novo-classico}
+
+A IA generativa não torna inúteis as técnicas anteriores:
+
+- um assistente de escrita usa melhor os termos de uma área se tiver uma
+  ontologia desse domínio como referência;
+- um assistente de compras que conversa continua a precisar de um sistema de
+  recomendação para saber o que propor;
+- um agente que escreve código continua a precisar de regras sobre o que pode e
+  não pode fazer.
+
+Muda sobretudo a forma de interagir.
+
+## Limites e Riscos {#sec-10-riscos}
+
+| Risco | Em que consiste | Cuidado |
+|:---|:---|:---|
+| **Respostas falsas ditas com segurança** | um modelo de linguagem pode inventar factos, citações ou referências [@JiEtAl2023] | confirmar na fonte |
+| **Privacidade** | conversas, gravações e documentos têm dados pessoais: aplica-se o Regulamento Geral sobre a Proteção de Dados (RGPD) | saber para onde vão os dados antes de os entregar |
+| **Bolha de filtro** | recomendar sempre o que é parecido pode esconder o que é diferente [@Pariser2011] | procurar também fora das sugestões |
+| **Decidir em vez de apoiar** | usada sem critério, a IA atrapalha a colaboração em vez de a apoiar [@GarciaEtAl2011] | a decisão e a responsabilidade ficam nas pessoas |
+
+: Quatro riscos da IA na colaboração. {#tbl-10-riscos tbl-colwidths="[24,48,28]"}
 
 ## Síntese {#sec-10-sintese}
 
-Este capítulo tratou da aplicação da Inteligência Artificial aos
-sistemas colaborativos:
+Este capítulo tratou da aplicação da Inteligência Artificial aos sistemas
+colaborativos:
 
-1. Um **Sistema de Recomendação** filtra grandes volumes de informação
-   para sugerir o que provavelmente interessa a um utilizador, através
-   de recuperação direta, filtragem colaborativa ou filtragem por
-   conteúdo [@MottaEtAl2011]
-2. A **filtragem colaborativa** é o método mais diretamente
-   colaborativo, mas sofre do problema da partida a frio para itens
-   novos
-3. Técnicas de IA como **ontologias**, **mineração de dados**,
-   **sistemas especialistas e multiagentes** e **sistemas autonómicos**
-   apoiam, cada uma, uma ou mais dimensões do Modelo 3C
-   [@GarciaEtAl2011]
-4. A **IA generativa** deu origem aos ***copilots*** colaborativos,
-   assistentes integrados diretamente nas ferramentas de
-   desenvolvimento, escrita e comunicação já discutidas neste livro
+1. Um **Sistema de Recomendação** filtra informação por recuperação direta,
+   filtragem colaborativa ou filtragem por conteúdo, e a sugestão chega de
+   forma passiva, a pedido ou proativa [@MottaEtAl2011]
+2. A **filtragem colaborativa** aproveita as avaliações de pessoas parecidas;
+   falha na partida a frio e quando há poucas avaliações
+3. **Ontologias**, **mineração de dados**, **sistemas especialistas**,
+   **multiagentes** e **autonómicos** apoiam a comunicação, a coordenação e a
+   cooperação [@GarciaEtAl2011]
+4. A **IA generativa** trouxe assistentes e agentes para o código, a escrita e
+   as reuniões; a verificação e a decisão continuam a ser das pessoas
 
 ## Para Refletir {#sec-10-reflexao}
 
-Pensa numa recomendação recente que recebeste, de um filme, produto ou
-música, que te surpreendeu pela positiva: consegues perceber se
-resultou de filtragem colaborativa (baseada em pessoas parecidas
-contigo) ou de filtragem por conteúdo (baseada no que já consumiste)?
+Pensa numa recomendação recente que te surpreendeu pela positiva: terá vindo de
+pessoas parecidas contigo ou das características do que já tinhas visto?
 
-E quanto aos *copilots*: já usaste algum assistente de IA integrado
-numa ferramenta colaborativa? Que tarefa te poupou, e que decisões
-continuaste a reservar para ti e para os teus colegas?
+Já usaste um assistente de IA numa ferramenta colaborativa? O que te poupou e
+que decisões continuaram a ser tuas?
+
+Num grupo em conflito, que ajuda aceitarias de um sistema de IA e que decisão
+nunca lhe entregarias?
 
 ## Referências {#sec-10-referencias .unnumbered}
 
